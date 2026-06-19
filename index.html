@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pause & Breathe - พื้นที่กักเก็บความรู้สึก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8f9fa;       /* สีขาวนวลเทา สบายตาที่สุด */
+            --bg-card: #ffffff;       /* สีขาวบริสุทธิ์สำหรับกล่องเนื้อหา */
+            --border-color: #eaeaea;  /* เส้นขอบเทาอ่อนมาก */
+            --text-title: #1a1a1a;    /* สีเทาเข้มเกือบดำสำหรับหัวข้อ */
+            --text-body: #4a4a4a;     /* สีเทากลางสำหรับเนื้อหาหลัก */
+            --text-muted: #8c8c8c;    /* สีเทาอ่อนสำหรับคำอธิบายประกอบ */
+            --accent-gray: #333333;   /* สีเทาเข้มสำหรับปุ่มหลัก */
+            --btn-gray-bg: #f1f3f5;   /* สีปุ่มตัวเลือก */
+            --btn-gray-hover: #e9ecef;/* สีปุ่มตอนเมาส์ชี้ */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-wrapper {
+            background-color: var(--bg-card);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* แถบความคืบหน้าด้านบนสุด */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: var(--btn-gray-bg);
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent-gray);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-box {
+            padding: 45px 40px;
+        }
+
+        /* --- สไตล์หน้าแรก (Intro) --- */
+        .intro-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .brand-logo {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: var(--text-title);
+            font-weight: 600;
+        }
+
+        .brand-logo span {
+            font-weight: 300;
+            color: var(--text-muted);
+        }
+
+        .intro-tagline {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* โซนที่เพิ่มเข้ามาไม่ให้หน้าแรกโล่ง */
+        .daily-card {
+            background-color: var(--bg-main);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px dashed #d1d1d1;
+            text-align: center;
+        }
+
+        .daily-card p {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .feature-item {
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 14px;
+            background-color: #fafafa;
+        }
+
+        .feature-item h3 {
+            font-size: 0.95rem;
+            color: var(--text-title);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .feature-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- สไตล์หน้าคำถาม --- */
+        .quiz-status {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            color: var(--text-title);
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-card {
+            background-color: var(--btn-gray-bg);
+            border: 1px solid transparent;
+            padding: 18px 22px;
+            border-radius: 14px;
+            font-size: 1rem;
+            color: var(--text-body);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        .option-card:hover {
+            background-color: var(--btn-gray-hover);
+            border-color: #dcdcdc;
+            transform: translateY(-1px);
+        }
+
+        /* --- สไตล์หน้าผลลัพธ์ (Healing Page) --- */
+        .result-title-area {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background-color: #333;
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .healing-paragraph {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text-body);
+            text-align: justify;
+            margin-bottom: 35px;
+            white-space: pre-line; /* รักษารูปแบบย่อหน้า */
+        }
+
+        /* ปุ่มควบคุมหลัก */
+        .cta-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--accent-gray);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+            font-family: 'Sarabun', sans-serif;
+            text-align: center;
+        }
+
+        .cta-btn:hover {
+            background-color: #111111;
+        }
+
+        /* คลาสสลับหน้าจอ */
+        .hidden {
+            display: none !important;
+        }
+
+        /* เอฟเฟกต์การเปลี่ยนหน้าจอให้นุ่มนวล */
+        .fade-in {
+            animation: animationFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes animationFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .content-box { padding: 30px 20px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .brand-logo { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <div class="progress-container">
+            <div class="progress-bar" id="top-progress"></div>
+        </div>
+
+        <div class="content-box">
+            
+            <div id="screen-intro" class="fade-in">
+                <div class="intro-header">
+                    <h1 class="brand-logo">Pause <span>& Breathe</span></h1>
+                    <p class="intro-tagline">โลกในตอนนี้มันหมุนไวและเสียงดังเกินไปหรือเปล่า?<br>ลองวางความเหนื่อยล้าลง แล้วกลับมาสำรวจใจตัวเองกันสักนิดนะ</p>
+                </div>
+
+                <div class="daily-card">
+                    <p>“ไม่ว่าวันนี้จะเจอกับอะไรมา หรือรู้สึกว่าทำได้ไม่ดีพอ ขอให้รู้ไว้ว่า การที่คุณพาตัวเองผ่านมาถึงวินาทีนี้ได้... คุณเก่งมากๆ แล้วนะ”</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <h3>20 คำถามสะท้อนใจ</h3>
+                        <p>ไม่มีถูกผิด เป็นเพียงการทบทวนมิติต่างๆ ของอารมณ์ในปัจจุบัน</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>วิเคราะห์พลังงานชีวิต</h3>
+                        <p>ประมวลผลความตึงเครียดสะสมจากวิถีชีวิตคนยุคใหม่</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>กล่องข้อความบำบัด</h3>
+                        <p>รับคำพูดฮีลใจที่เขียนขึ้นมาเพื่อโอบกอดสภาวะอารมณ์ของคุณโดยเฉพาะ</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>ปลอดภัย 100%</h3>
+                        <p>ไม่มีการเก็บข้อมูลส่วนตัว ทุกความรู้สึกจะถูกทิ้งไว้ที่นี่</p>
+                    </div>
+                </div>
+
+                <button class="cta-btn" onclick="startMentalCheck()">เริ่มต้นสำรวจจิตใจ</button>
+            </div>
+
+            <div id="screen-quiz" class="hidden">
+                <div class="quiz-status" id="quiz-step-text">QUESTION 01 OF 20</div>
+                <h2 class="question-title" id="quiz-question-text">โหลดคำถาม...</h2>
+                <div class="options-list" id="quiz-options-container">
+                    </div>
+            </div>
+
+            <div id="screen-result" class="hidden">
+                <div class="result-title-area">
+                    <span class="result-badge" id="result-status-badge">สภาวะจิตใจ</span>
+                    <h2 style="font-size: 1.5rem; color: var(--text-title);">สิ่งที่เราอยากบอกคุณในตอนนี้...</h2>
+                </div>
+                <div class="healing-paragraph" id="result-healing-message">
+                    โหลดข้อความฮีลใจ...
+                </div>
+                <button class="cta-btn" onclick="restartApp()">กลับไปพักใจอีกครั้ง</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // คลังคำถาม 20 ข้อ (สเกลคะแนน: 1 = ปกติ/ดี, 2 = ล้า/กังวล, 3 = หนักหน่วง/ดิ่ง)
+        const mentalQuestions = [
+            { q: "1. วันนี้คุณตื่นมาพร้อมกับความคิดแรกในหัวว่าอะไร?", opt: [{t:"'เช้าวันใหม่ลุยกันต่อ' หรือรู้สึกนิ่งๆ ปกติดี",s:1}, {t:"'เหนื่อยจัง' มีความกังวลเรื่องงาน/เรียนลอยเข้ามา",s:2}, {t:"'ไม่อยากตื่นเลย' รู้สึกหนักอึ้ง ไม่อยากสู้หน้าใคร",s:3}] },
+            { q: "2. บ่อยแค่ไหนที่คุณรู้สึกว่าเวลา 24 ชั่วโมงมันผ่านไปเร็วมาก จนทำอะไรไม่ทันสักอย่าง?", opt: [{t:"ไม่ค่อยเป็นนะ จัดสรรเวลาได้ค่อนข้างโอเค",s:1}, {t:"เป็นบ่อย รู้สึกรีบเร่งและลนลานอยู่ตลอดเวลา",s:2}, {t:"เป็นทุกวัน รู้สึกเหมือนกำลังวิ่งไล่ตามชีวิตตัวเองจนหอบ",s:3}] },
+            { q: "3. เวลาไถโซเชียลมีเดีย แล้วเห็นความสำเร็จของคนอื่น คุณรู้สึกอย่างไร?", opt: [{t:"ยินดีกับเขา หรือไม่ได้คิดอะไรมาก เป็นเรื่องของเขา",s:1}, {t:"ยินดีด้วยนะ... แต่ก็แอบหันกลับมามองแล้วกดดันตัวเองนิดๆ",s:2}, {t:"รู้สึกดิ่ง รู้สึกว่าทำไมตัวเองล้มเหลวและโตไม่ทันคนอื่นเลย",s:3}] },
+            { q: "4. ความรู้สึกที่มีต่อ 'ความคาดหวัง' ของคนรอบข้างในตอนนี้คือ?", opt: [{t:"รับมือได้ มองว่าเป็นเรื่องธรรมดาของชีวิต",s:1}, {t:"เริ่มอึดอัด กลัวว่าจะทำให้คนอื่นผิดหวัง",s:2}, {t:"แบกรับไม่ไหวแล้ว มันหนักจนอยากจะหายไปเงียบๆ",s:3}] },
+            { q: "5. พลังงาน (Social Energy) ในการออกไปเจอผู้คนหรือตอบแชตตอนนี้เหลือเท่าไหร่?", opt: [{t:"เต็มเปี่ยม พร้อมคุย พร้อมนัดเจอเพื่อน",s:1}, {t:"อยากอยู่เงียบๆ มากกว่า ตอบแชตช้าลงกว่าเดิมเยอะ",s:2}, {t:"ติดลบ ไม่อยากรับรู้เรื่องของใคร และไม่อยากให้ใครทักมา",s:3}] },
+            { q: "6. อาการ 'คิดวนเวียน' เรื่องความผิดพลาดในอดีต หรือกังวลอนาคตที่ยังไม่เกิดล่ะ?", opt: [{t:"มีบ้างแต่วางลงได้เร็ว โฟกัสกับปัจจุบันได้ดี",s:1}, {t:"คิดฟุ้งซ่านบ่อย โดยเฉพาะเวลาก่อนนอนจนนอนไม่ค่อยหลับ",s:2}, {t:"สมองไม่เคยหยุดคิดเลย เหมือนมีเสียงติตัวเองในหัวตลอดเวลา",s:3}] },
+            { q: "7. สิ่งที่คุณเคยชอบทำมากๆ (เช่น ดูหนัง ฟังเพลง เล่นเกม ถ่ายรูป) ตอนนี้ทำแล้วยังสนุกไหม?", opt: [{t:"ยังสนุกและเพลิดเพลินได้เหมือนเดิมเลย",s:1}, {t:"ทำได้นะ แต่ไม่ได้รู้สึกอินหรือมีความสุขเท่าเมื่อก่อน",s:2}, {t:"ไม่อยากทำอะไรเลย ทุกอย่างดูน่าเบื่อและไร้ความหมายไปหมด",s:3}] },
+            { q: "8. เมื่อคุณเจอเรื่องขัดใจ หรือเรื่องไม่เป็นไปตามแผน วันนี้ระดับความใจร้อนของคุณเป็นแบบไหน?", opt: [{t:"นิ่งพอที่จะมองหาทางแก้ด้วยเหตุผล",s:1}, {t:"หงุดหงิดง่ายขึ้น แอบถอนหายใจบ่อยกว่าปกติ",s:2}, {t:"อารมณ์เปราะบางมาก พร้อมจะระเบิดหรือร้องไห้ออกมาทันที",s:3}] },
+            { q: "9. สภาพร่างกายของคุณ (เช่น อาการปวดบ่าตึงคอ ตาแห้ง แน่นหน้าอก ปวดหัวขมับ) เป็นอย่างไร?", opt: [{t:"เบาสบายตัว ไม่มีอาการปวดเครียดสะสม",s:1}, {t:"ตึงๆ บ่าไหล่ ขมับตึงบ่อยๆ เพราะความเครียดโดยไม่รู้ตัว",s:2}, {t:"ร่างพัง รู้สึกตัวหนักอึ้ง อ่อนเพลียเรื้อรังเหมือนไม่ได้พักเลย",s:3}] },
+            { q: "10. คุณรู้สึก 'เหงาหรือโดดเดี่ยว' มากแค่ไหนในระยะนี้?", opt: [{t:"ไม่ค่อยเหงา รู้สึกอบอุ่นใจดี",s:1}, {t:"มีแวบเข้ามาบ่อยๆ รู้สึกเหมือนไม่มีใครเข้าใจเราจริงๆ",s:2}, {t:"เหงาจับใจ รู้สึกโดดเดี่ยวเดี่ยวดายท่ามกลางผู้คนมากมาย",s:3}] },
+            { q: "11. การโฟกัสหรือสมาธิในการทำงาน/การเรียนช่วงนี้เป็นอย่างไร?", opt: [{t:"สมองแล่น โฟกัสงานชิ้นใหญ่เสร็จได้ตามเป้า",s:1}, {t:"สมองล้า วอกแวกง่าย ต้องใช้เวลาทำนานกว่าเดิม",s:2}, {t:"คิดอะไรไม่ออกเลย สมองตื้อและเบลอจนทำงานไม่ได้ประสิทธิภาพ",s:3}] },
+            { q: "12. ในหนึ่งวัน คุณให้เวลาร่างกายออฟไลน์จากโลกหน้าจอ (Digital Detox) บ้างไหม?", opt: [{t:"ทำได้ แบ่งเวลาวางมือถือไปทำอย่างอื่นได้สบาย",s:1}, {t:"พยายามทำแต่ยาก ไถหน้าจอแก้เครียดแต่ดันเครียดกว่าเดิม",s:2}, {t:"ติดหน้าจอเกือบตลอดเวลา เพราะกลัวพลาดอะไรไป (FOMO)",s:3}] },
+            { q: "13. ความรู้สึกต่ออาหารการกินในช่วงนี้ของคุณเป็นแบบไหน?", opt: [{t:"กินอิ่ม อร่อยดี ตามปกติ",s:1}, {t:"กินเยอะผิดปกติเพราะเครียด หรือไม่ก็ลืมกินจนเลยเวลา",s:2}, {t:"ไม่อยากอาหารเลย กินอะไรก็ไม่อร่อย หรือเบื่อการเลือกเมนู",s:3}] },
+            { q: "14. เมื่อทำสิ่งผิดพลาดเล็กๆ น้อยๆ คุณมีปฏิกิริยากับตัวเองอย่างไร?", opt: [{t:"ไม่เป็นไร ปรับปรุงใหม่ คราวหน้าเอาใหม่",s:1}, {t:"แอบตำหนิตัวเองในใจ ขอย้ำคิดย้ำทำกับมันสักพัก",s:2}, {t:"ด่าตัวเองรุนแรง ซ้ำเติมตัวเองว่าทำไมห่วยแตกขนาดนี้",s:3}] },
+            { q: "15. คุณมี 'พื้นที่ปลอดภัย' หรือใครสักคนที่สามารถพูดความทุกข์ในใจได้ทุกเรื่องโดยไม่ถูกตัดสินไหม?", opt: [{t:"มีแน่นอน สบายใจได้เสมอเวลามีปัญหา",s:1}, {t:"ไม่แน่ใจ ไม่อยากเอาเรื่องเครียดไปเป็นภาระให้ใคร",s:2}, {t:"ไม่มีเลย ต้องเก็บและย่อยความเสียใจทุกอย่างไว้คนเดียว",s:3}] },
+            { q: "16. ระดับความอดทนต่อสิ่งเร้าภายนอก (เช่น รถติด เสียงดัง คนพูดจาไม่ดีใส่) เป็นอย่างไร?", opt: [{t:"ปล่อยผ่านได้ มองว่ามันเหนือการควบคุม",s:1}, {t:"ใจสั่น ขัดใจ และเก็บเอามาคิดหงุดหงิดต่อเป็นชั่วโมง",s:2}, {t:"หมดความอดทน รู้สึกสะเทือนใจจนอยากหนีไปจากตรงนั้น",s:3}] },
+            { q: "17. คุณรู้สึกว่าชีวิตในทุกวันนี้ ขับเคลื่อนด้วย 'ความสุข' หรือ 'ความกลัวล้มเหลว'?", opt: [{t:"ขับเคลื่อนด้วยความสุขและความหวังเป็นหลัก",s:1}, {t:"ก้ำกึ่ง แต่หนักไปทางทำเพราะต้องทำ กลัวไม่มีอนาคต",s:2}, {t:"อยู่ด้วยความกลัวล้วนๆ กลัวหลุดจากมาตรฐานที่สังคมตั้งไว้",s:3}] },
+            { q: "18. เวลาที่คุณเหนื่อยมากๆ คุณอนุญาตให้ตัวเองหยุดพักโดยไม่รู้สึกผิด (Guilt-free Rest) ได้ไหม?", opt: [{t:"ได้สิ พักคือพัก ร่างกายต้องมาก่อน",s:1}, {t:"พยายามพัก แต่นอนคิดกังวลเรื่องงานที่ยังไม่ได้ทำตลอด",s:2}, {t:"ทำไม่ได้เลย รู้สึกผิดทุกครั้งที่นั่งเฉยๆ มองว่าตัวเองขี้เกียจ",s:3}] },
+            { q: "19. หากเปรียบหัวใจของคุณเป็น 'แบตเตอรี่โทรศัพท์' ตอนนี้เปอร์เซ็นต์อยู่ที่เท่าไหร่?", opt: [{t:"70% - 100% พลังงานยังดีอยู่",s:1}, {t:"20% - 69% ขึ้นแถบสีเหลือง เริ่มล้าต้องการชาร์จไฟ",s:2}, {t:"ต่ำกว่า 20% ขึ้นสีแดงจวนจะดับได้ทุกเมื่อ",s:3}] },
+            { q: "20. สุดท้ายนี้... คุณรู้สึกว่าโลกใบนี้กำลัง 'ใจร้าย' กับคุณเกินไปไหมในช่วงสัปดาห์นี้?", opt: [{t:"ไม่หรอก มีทั้งเรื่องดีและไม่ดีปะปนกันไป",s:1}, {t:"แอบใจร้ายนะ มอบบททดสอบหนักๆ มาติดๆ กันเลย",s:2}, {t:"ใจร้ายมาก รุมเร้าจนแทบไม่เหลือพื้นที่ให้หายใจเลย",s:3}] }
+        ];
+
+        let currentStep = 0;
+        let scoreSum = 0;
+
+        const scrIntro = document.getElementById("screen-intro");
+        const scrQuiz = document.getElementById("screen-quiz");
+        const scrResult = document.getElementById("screen-result");
+        
+        const txtStep = document.getElementById("quiz-step-text");
+        const txtQuestion = document.getElementById("quiz-question-text");
+        const boxOptions = document.getElementById("quiz-options-container");
+        const barTop = document.getElementById("top-progress");
+
+        const badgeResult = document.getElementById("result-status-badge");
+        const msgHealing = document.getElementById("result-healing-message");
+
+        function startMentalCheck() {
+            scrIntro.classList.add("hidden");
+            scrQuiz.classList.remove("hidden");
+            scrQuiz.classList.add("fade-in");
+            currentStep = 0;
+            scoreSum = 0;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            // อัปเดต Progress Bar
+            const progressPercent = (currentStep / mentalQuestions.length) * 100;
+            barTop.style.width = `${progressPercent}%`;
+
+            txtStep.innerText = `QUESTION ${String(currentStep + 1).padStart(2, '0')} OF ${mentalQuestions.length}`;
+            
+            const currentData = mentalQuestions[currentStep];
+            txtQuestion.innerText = currentData.q;
+            
+            boxOptions.innerHTML = "";
+            currentData.opt.forEach(o => {
+                const button = document.createElement("button");
+                button.className = "option-card fade-in";
+                button.innerText = o.t;
+                button.onclick = () => nextStep(o.s);
+                boxOptions.appendChild(button);
+            });
+        }
+
+        function nextStep(score) {
+            scoreSum += score;
+            currentStep++;
+
+            if (currentStep < mentalQuestions.length) {
+                renderQuestion();
+            } else {
+                barTop.style.width = "100%";
+                evaluateAndShowResult();
+            }
+        }
+
+        function evaluateAndShowResult() {
+            scrQuiz.classList.add("hidden");
+            scrResult.classList.remove("hidden");
+            scrResult.classList.add("fade-in");
+
+            let statusLabel = "";
+            let healingSpeech = "";
+
+            // เกณฑ์คะแนนรวมสูงสุด 20 ข้อ: ต่ำสุด 20 คะแนน, สูงสุด 60 คะแนน
+            if (scoreSum >= 20 && scoreSum <= 32) {
+                // ZONE 1: พลังงานเสถียร (Green Zone)
+                statusLabel = "สภาวะจิตใจ: มั่นคงและมีสมดุลที่ดี";
+                healingSpeech = `คุณในตอนนี้ยอดเยี่ยมมากเลยนะ 🤍
+
+ท่ามกลางโลกที่หมุนไวและเต็มไปด้วยความกดดัน คุณยังสามารถประคับประคองและบาลานซ์ใจตัวเองได้ดีขนาดนี้ มันแสดงว่าคุณรู้จักตัวเอง และรู้ว่าตอนไหนควรรับ ตอนไหนควรปล่อยวาง 
+
+แต่จำไว้นะ... การที่วันนี้คุณแข็งแรง ไม่ได้แปลว่าคุณห้ามอ่อนแอในวันข้างหน้า วันไหนที่เจอเรื่องสะดุด ก็อนุญาตให้ตัวเองนิ่งลงได้เหมือนกัน ตอนนี้ขอให้คุณเก็บเกี่ยวพลังงานบวกตรงนี้ไว้ ชื่นชมกับความสุขเล็กๆ น้อยๆ รอบตัว กินของอร่อยที่ชอบ และแบ่งปันรอยยิ้มนี้ให้คนรอบข้างบ้างนะ โลกใบนี้โชคดีมากที่มีคุณอยู่ สู้ต่อไปในแบบของคุณนะคนเก่ง!`;
+                
+            } else if (scoreSum >= 33 && scoreSum <= 44) {
+                // ZONE 2: ล้าสะสมจากสิ่งเร้า (Yellow Zone)
+                statusLabel = "สภาวะจิตใจ: เริ่มเหนื่อยล้าจากโลกที่หมุนไว";
+                healingSpeech = `เหนื่อยหน่อยนะช่วงนี้... มาส่งกอดอุ่นๆ ให้ก่อนเลย 🤍
+
+ข้อความนี้อยากบอกคุณว่า "มันไม่เป็นไรเลยนะที่จะตามโลกไม่ทันบ้าง" ในยุคที่เราเห็นความสำเร็จของคนอื่นได้ง่ายแค่ปลายนิ้ว มันง่ายมากที่เราจะเผลอหันกลับมาคิดและตั้งคำถามกับตัวเองว่าเราเก่งพอหรือยัง ทำไมเราช้ากว่าคนอื่น? 
+
+แต่คุณรู้ไหม... ชีวิตไม่ใช่การแข่งขันวิ่งร้อยเมตร แต่มันคือการเดินทางตามจังหวะ (Pace) ของตัวเอง ช้าลงหน่อยก็ไม่เห็นเป็นไร การที่คุณรู้สึกเหนื่อย แต่อารมณ์ยังพยายามสู้ มันบอกว่าคุณตั้งใจกับชีวิตมากๆ เลยล่ะ วันนี้ขอให้คุณใจดีกับตัวเองให้มากพอกับที่ใจดีกับคนอื่นนะ ปิดเสียงแจ้งเตือนมือถือสักหนึ่งชั่วโมง นอนดูซีรีส์ที่ชอบ ทานน้ำหวานๆ ให้ชื่นใจ คุณทำหน้าที่ของตัวเองได้ดีที่สุดแล้วในวันนี้`;
+
+            } else if (scoreSum >= 45 && scoreSum <= 54) {
+                // ZONE 3: แบกรับหนักเกินไป (Orange Zone)
+                statusLabel = "สภาวะจิตใจ: แบกรับความกดดันจนล้นเกณฑ์";
+                healingSpeech = `วางของหนักๆ ในมือลงก่อนดีไหม? คุณแบกมันไว้จนไหล่ลู่หมดแล้วนะ 🤍
+
+ตอนนี้ในใจคุณคงเหมือนห้องที่ของวางกระจัดกระจาย สมองคิดวนเวียนอยู่กับความกลัว กลัวล้มเหลว กลัวทำไม่ได้ตามความคาดหวังของคนอื่น จนเผลอใจร้ายกับตัวเองด้วยคำตำหนิซ้ำๆ ใช่ไหม? 
+
+ฟังเรานะ... "คุณไม่จำเป็นต้องเก่งตลอดเวลา และไม่จำเป็นต้องเป็นฮีโร่ของใครในทุกวัน" คุณมีสิทธิ์ที่จะทำพัง มีสิทธิ์ที่จะสอบตกในบางวิชาของชีวิต และมีสิทธิ์ที่จะบอกคนอื่นตรงๆ ว่า 'ตอนนี้ฉันไม่ไหว' คุณค่าของคุณไม่ได้ลดลงเลยเพียงเพราะวันนี้คุณทำงานไม่ได้ตามเป้า หรือไม่มีแรงขับเคลื่อนชีวิต ความสำเร็จในยุคนี้ถูกนิยามไว้เกินจริงไปมาก การแค่พาตัวเองรอดไปได้ในแต่ละวันก็ถือเป็นความสำเร็จที่ยิ่งใหญ่แล้วนะ พักผ่อนเถอะนะ ปล่อยให้โลกมันหมุนไปโดยไม่มีคุณบ้างก็ได้`;
+
+            } else {
+                // ZONE 4: ดิ่งลึก/แตกสลาย (Red Zone)
+                statusLabel = "สภาวะจิตใจ: พื้นที่ปลอดภัยสำหรับหัวใจที่แตกสลาย";
+                healingSpeech = `สูดหายใจเข้าลึกๆ นะ... ตอนนี้คุณปลอดภัยแล้วตรงนี้ 🤍
+
+เราจะไม่บอกให้คุณ 'สู้ๆ' หรือบอกให้คุณ 'มองโลกในแง่ดี' หรอกนะ เพราะเรารู้ว่าตอนนี้พายุในใจคุณมันโหมกระหน่ำจนข้างในมันพังยับเยินไปหมดแล้ว คุณอาจรู้สึกดิ่ง โดดเดี่ยว เหมือนไม่มีใครเข้าใจ หรือรู้สึกว่าตัวเองเป็นภาระ... แต่ขอยืนยันเสียงแข็งตรงนี้เลยว่า ความรู้สึกเหล่านั้นมันไม่ได้นิยามว่าคุณเป็นคนห่วยแตกเลยสักนิด 
+
+มันแค่บอกว่าคุณเผชิญหน้ากับความเจ็บปวดมานานเกินไปแล้ว ร่างกายและจิตใจของคุณกำลังส่งเสียงร้องบอกให้ 'หยุด' 
+ถ้าวันนี้มันร้องไห้ออกมา ก็ปล่อยให้น้ำตาไหลเถอะนะ ไม่ต้องรีบซับมันหรอก การแตกสลายไม่ใช่เรื่องผิด วันนี้ไม่ต้องคิดเรื่องอนาคต ไม่ต้องคิดเรื่องภาระหน้าที่ แค่โฟกัสกับการหายใจเข้าและหายใจออก พาตัวเองไปอาบน้ำอุ่นๆ กินน้ำสักแก้ว แล้วนอนหลับซุกตัวในผ้าห่มหนาๆ แค่คุณยังมีชีวิตอยู่รอดมาจนถึงข้อสุดท้ายนี้ได้... สำหรับเรา คุณคือคนที่แกร่งที่สุดในโลกแล้วนะ เราอยู่ตรงนี้ข้างๆ คุณเสมอ`;
+            }
+
+            badgeResult.innerText = statusLabel;
+            msgHealing.innerHTML = healingSpeech;
+        }
+
+        function restartApp() {
+            scrResult.classList.add("hidden");
+            scrIntro.classList.remove("hidden");
+            scrIntro.classList.add("fade-in");
+            barTop.style.width = "0%";
+        }
+    </script>
+
+</body>
+</html>
